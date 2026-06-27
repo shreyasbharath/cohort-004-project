@@ -34,13 +34,15 @@ pnpm db:seed
 pnpm dev
 ```
 
-The app will be running at `http://localhost:5173`.
+The app will be running at `https://cadence.localhost` (served via portless).
+
+**First run only:** portless will prompt for your password to bind port 443 and install a trusted local CA cert. This is portless doing it, not the repo. Subsequent runs are silent.
 
 ## Scripts
 
 | Command                     | Description                            |
 | --------------------------- | -------------------------------------- |
-| `pnpm dev`                  | Start the development server           |
+| `pnpm dev`                  | Start the dev server (portless, `https://cadence.localhost`) |
 | `pnpm build`                | Build for production                   |
 | `pnpm test`                 | Run tests with Vitest                  |
 | `pnpm test:watch`           | Run tests in watch mode                |
@@ -50,15 +52,9 @@ The app will be running at `http://localhost:5173`.
 | `pnpm reset <commit>`       | Reset your repo to a lesson checkpoint |
 | `pnpm cherry-pick <commit>` | Cherry-pick a lesson's solution        |
 
-### Optional: portless (named local URL)
+### portless (named local URL)
 
-`pnpm dev` is unchanged and still serves at `http://localhost:5173`.
-
-`pnpm dev:portless` serves the same app at `https://cadence.localhost` — a stable named URL that survives port changes and avoids cookie/storage clashes between projects.
-
-**First run only:** portless will prompt for your password to bind port 443 and install a trusted local CA cert. This is portless doing it, not the repo. Subsequent runs are silent.
-
-`portless` is already a `devDependency` so no global install is needed.
+`pnpm dev` serves the app at `https://cadence.localhost` via portless — a stable named URL that survives port changes and avoids cookie/storage clashes between projects. `portless` is already a `devDependency` so no global install is needed.
 
 Troubleshooting:
 
