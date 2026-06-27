@@ -1,4 +1,5 @@
-import { sqliteTable, text, integer, real, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, uniqueIndex, check } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
 
 export enum UserRole {
   Student = "student",
@@ -277,5 +278,6 @@ export const courseRatings = sqliteTable(
       table.userId,
       table.courseId
     ),
+    check("rating_range", sql`${table.rating} between 1 and 5`),
   ]
 );

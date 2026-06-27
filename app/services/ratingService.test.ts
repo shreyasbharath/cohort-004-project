@@ -43,30 +43,30 @@ describe("ratingService", () => {
       expect(summary.count).toBe(1);
     });
 
-    it("updates the rating value and advances updatedAt on re-rate", () => {
-      const before = new Date().toISOString();
-      rateCourse(base.user.id, base.course.id, 2);
+    it("preserves createdAt and advances updatedAt on re-rate", () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+        rateCourse(base.user.id, base.course.id, 2);
 
-      const row1 = testDb
-        .select()
-        .from(schema.courseRatings)
-        .all();
-      const createdAt1 = row1[0].createdAt;
+        const row1 = testDb.select().from(schema.courseRatings).all();
+        const createdAt1 = row1[0].createdAt;
+        const updatedAt1 = row1[0].updatedAt;
 
-      // small delay to ensure updatedAt advances
-      const laterDate = new Date(Date.now() + 1000).toISOString();
-      rateCourse(base.user.id, base.course.id, 4);
+        // Advance the clock so the re-rate writes a distinct updatedAt.
+        vi.setSystemTime(new Date("2026-01-01T00:00:05.000Z"));
+        rateCourse(base.user.id, base.course.id, 4);
 
-      const row2 = testDb
-        .select()
-        .from(schema.courseRatings)
-        .all();
+        const row2 = testDb.select().from(schema.courseRatings).all();
 
-      expect(row2).toHaveLength(1);
-      expect(row2[0].rating).toBe(4);
-      // updatedAt should be a valid ISO string
-      expect(row2[0].updatedAt).toBeDefined();
-      expect(typeof row2[0].updatedAt).toBe("string");
+        expect(row2).toHaveLength(1);
+        expect(row2[0].rating).toBe(4);
+        // updatedAt advances on re-rate; createdAt is preserved.
+        expect(row2[0].updatedAt).not.toBe(updatedAt1);
+        expect(row2[0].createdAt).toBe(createdAt1);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it("throws for rating below 1 (out of range: 0)", () => {

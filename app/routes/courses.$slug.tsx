@@ -168,7 +168,10 @@ export async function action({ params, request }: Route.ActionArgs) {
   const formData = await request.formData();
   const parsed = parseFormData(formData, ratingActionSchema);
   if (!parsed.success) {
-    return data({ errors: parsed.errors }, { status: 400 });
+    return data(
+      { error: "Please select a rating between 1 and 5." },
+      { status: 400 }
+    );
   }
 
   rateCourse(currentUserId, course.id, parsed.data.rating);
@@ -428,10 +431,7 @@ export default function CourseDetail({ loaderData }: Route.ComponentProps) {
         {/* Right column: progress/enrollment card */}
         <div className="space-y-6">
           {canRate && (
-            <StarRatingInput
-              courseSlug={course.slug}
-              currentRating={userRating}
-            />
+            <StarRatingInput currentRating={userRating} />
           )}
           <Card className="sticky top-6">
             <CardHeader>

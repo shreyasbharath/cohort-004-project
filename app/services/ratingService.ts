@@ -13,6 +13,8 @@ export function rateCourse(userId: number, courseId: number, rating: number): vo
 
   const updatedAt = new Date().toISOString();
 
+  // createdAt is intentionally omitted: its $defaultFn sets it on first insert
+  // and the conflict branch leaves it untouched, so it records the first rate.
   db.insert(courseRatings)
     .values({ userId, courseId, rating, updatedAt })
     .onConflictDoUpdate({

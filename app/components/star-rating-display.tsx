@@ -1,5 +1,5 @@
-import { Star } from "lucide-react";
 import { cn } from "~/lib/utils";
+import { MAX_RATING, StarIcon } from "./star-row";
 
 interface StarRatingDisplayProps {
   average: number;
@@ -17,24 +17,21 @@ export function StarRatingDisplay({ average, count, className }: StarRatingDispl
   }
 
   const filledCount = Math.round(average);
+  const label = `Rated ${average.toFixed(1)} out of ${MAX_RATING}, ${count} ${count === 1 ? "rating" : "ratings"}`;
 
   return (
-    <div className={cn("flex items-center gap-1.5", className)}>
-      <div className="flex items-center gap-0.5">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Star
-            key={i}
-            size={16}
-            className={
-              i < filledCount
-                ? "fill-yellow-400 text-yellow-400"
-                : "text-zinc-300"
-            }
-          />
+    <div
+      role="img"
+      aria-label={label}
+      className={cn("flex items-center gap-1.5", className)}
+    >
+      <span className="flex items-center gap-0.5">
+        {Array.from({ length: MAX_RATING }, (_, i) => (
+          <StarIcon key={i} filled={i < filledCount} size={16} />
         ))}
-      </div>
-      <span className="text-sm font-semibold">{average.toFixed(1)}</span>
-      <span className="text-sm text-muted-foreground">
+      </span>
+      <span aria-hidden className="text-sm font-semibold">{average.toFixed(1)}</span>
+      <span aria-hidden className="text-sm text-muted-foreground">
         ({count} {count === 1 ? "rating" : "ratings"})
       </span>
     </div>

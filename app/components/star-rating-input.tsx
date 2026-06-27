@@ -1,43 +1,52 @@
 import { useState, useEffect } from "react";
 import { useFetcher } from "react-router";
-import { Star } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "~/lib/utils";
+import { MAX_RATING, StarIcon } from "./star-row";
+import type { action } from "~/routes/courses.$slug";
 
 interface StarRatingInputProps {
-  courseSlug: string;
   currentRating: number | null;
+  className?: string;
 }
 
-export function StarRatingInput({ courseSlug, currentRating }: StarRatingInputProps) {
-  const fetcher = useFetcher();
-  const [hovered, setHovered] = useState<number | null>(null);
+export function StarRatingInput({ currentRating, className }: StarRatingInputProps) {
+  const fetcher = useFetcher<typeof action>();
+  const [preview, setPreview] = useState<number | null>(null);
 
   const isSubmitting = fetcher.state !== "idle";
-  const displayRating = hovered ?? (fetcher.formData ? Number(fetcher.formData.get("rating")) : null) ?? currentRating ?? 0;
+  const failed =
+    fetcher.state === "idle" && !!fetcher.data && "error" in fetcher.data;
+  // Drop the optimistic value once a save has failed so a rejected save
+  // does not linger as a filled rating.
+  const optimistic =
+    !failed && fetcher.formData ? Number(fetcher.formData.get("rating")) : null;
+  const displayRating = preview ?? optimistic ?? currentRating ?? 0;
 
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
-      if ((fetcher.data as { success?: boolean }).success) {
+      if ("success" in fetcher.data && fetcher.data.success) {
         toast.success("Rating saved");
-      } else if ((fetcher.data as { error?: string }).error) {
-        toast.error((fetcher.data as { error: string }).error);
+      } else if ("error" in fetcher.data && fetcher.data.error) {
+        toast.error(fetcher.data.error);
       }
     }
   }, [fetcher.state, fetcher.data]);
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className={cn("rounded-lg border border-border bg-card p-4", className)}>
       <p className="text-sm font-medium">Your rating</p>
       <p className="mt-0.5 text-xs text-muted-foreground">
         Click a star to rate this course
       </p>
       <fetcher.Form method="post" className="mt-3">
         <div
+          role="radiogroup"
+          aria-label="Your rating"
           className="flex items-center gap-1"
-          onMouseLeave={() => setHovered(null)}
+          onMouseLeave={() => setPreview(null)}
         >
-          {Array.from({ length: 5 }, (_, i) => {
+          {Array.from({ length: MAX_RATING }, (_, i) => {
             const value = i + 1;
             const filled = value <= displayRating;
             return (
@@ -47,29 +56,23 @@ export function StarRatingInput({ courseSlug, currentRating }: StarRatingInputPr
                 name="rating"
                 value={String(value)}
                 disabled={isSubmitting}
-                onMouseEnter={() => setHovered(value)}
+                role="radio"
+                aria-checked={value === currentRating}
+                onMouseEnter={() => setPreview(value)}
+                onFocus={() => setPreview(value)}
+                onBlur={() => setPreview(null)}
                 className={cn(
-                  "rounded transition-transform hover:scale-110 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed",
+                  "rounded transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed",
                   isSubmitting && "pointer-events-none"
                 )}
                 aria-label={`Rate ${value} star${value !== 1 ? "s" : ""}`}
               >
-                <Star
-                  size={28}
-                  className={
-                    filled
-                      ? "fill-yellow-400 text-yellow-400"
-                      : "text-zinc-300"
-                  }
-                />
+                <StarIcon filled={filled} size={28} />
               </button>
             );
           })}
         </div>
       </fetcher.Form>
-      {fetcher.state === "idle" && fetcher.data && (fetcher.data as { success?: boolean }).success && (
-        <p className="mt-2 text-xs font-medium text-green-600">Saved</p>
-      )}
     </div>
   );
 }
