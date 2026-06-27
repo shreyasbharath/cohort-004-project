@@ -4,6 +4,8 @@ import { getCoursesByInstructor, getLessonCountForCourse } from "~/services/cour
 import { getEnrollmentCountForCourse } from "~/services/enrollmentService";
 import { getCurrentUserId } from "~/lib/session";
 import { getUserById } from "~/services/userService";
+import { getRatingSummariesForCourses } from "~/services/ratingService";
+import { StarRatingDisplay } from "~/components/star-rating-display";
 import { Card, CardContent, CardFooter, CardHeader } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -38,6 +40,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const instructorCourses = getCoursesByInstructor(currentUserId);
 
+  const courseIds = instructorCourses.map((c) => c.id);
+  const ratingSummaries = getRatingSummariesForCourses(courseIds);
+
   const coursesWithStats = instructorCourses.map((course) => {
     const lessonCount = getLessonCountForCourse(course.id);
     const enrollmentCount = getEnrollmentCountForCourse(course.id);
@@ -53,6 +58,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       enrollmentCount,
       createdAt: course.createdAt,
       updatedAt: course.updatedAt,
+      rating: ratingSummaries.get(course.id) ?? { average: 0, count: 0 },
     };
   });
 
@@ -184,6 +190,11 @@ export default function InstructorDashboard({
                   </Link>
                   {statusBadge(course.status)}
                 </div>
+                <StarRatingDisplay
+                  average={course.rating.average}
+                  count={course.rating.count}
+                  className="mt-0.5"
+                />
                 <p className="line-clamp-2 text-sm text-muted-foreground">
                   {course.description}
                 </p>

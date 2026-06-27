@@ -34,6 +34,8 @@ import {
   moveLessonToModule,
 } from "~/services/lessonService";
 import { getEnrollmentCountForCourse, getCourseEnrolledStudents } from "~/services/enrollmentService";
+import { getCourseRatingSummary } from "~/services/ratingService";
+import { StarRatingDisplay } from "~/components/star-rating-display";
 import { calculateProgress } from "~/services/progressService";
 import { getQuizByLessonId, getBestAttempt } from "~/services/quizService";
 import { getCurrentUserId } from "~/lib/session";
@@ -184,8 +186,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   });
 
   const quizCount = lessonQuizzes.length;
+  const ratingSummary = getCourseRatingSummary(course.id);
 
-  return { course, lessonCount, enrollmentCount, students, quizCount };
+  return { course, lessonCount, enrollmentCount, students, quizCount, ratingSummary };
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
@@ -984,7 +987,7 @@ function statusBadgeColor(status: string) {
 export default function InstructorCourseEditor({
   loaderData,
 }: Route.ComponentProps) {
-  const { course, lessonCount, enrollmentCount, students, quizCount } = loaderData;
+  const { course, lessonCount, enrollmentCount, students, quizCount, ratingSummary } = loaderData;
   const statusFetcher = useFetcher();
   const reorderFetcher = useFetcher();
   const lessonReorderFetcher = useFetcher();
@@ -1150,6 +1153,11 @@ export default function InstructorCourseEditor({
       {/* Course Header with inline editing */}
       <div className="mb-8">
         <InlineEditableTitle value={course.title} courseId={course.id} />
+        <StarRatingDisplay
+          average={ratingSummary.average}
+          count={ratingSummary.count}
+          className="mt-1 px-3"
+        />
         <div className="mt-2">
           <InlineEditableDescription
             value={course.description}
