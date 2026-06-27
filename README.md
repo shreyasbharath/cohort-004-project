@@ -34,7 +34,7 @@ pnpm db:seed
 pnpm dev
 ```
 
-The app will be running at `https://cadence.localhost` (served via portless).
+The app will be running at `https://cadence-<branch>.localhost` (served via portless) — e.g. `https://cadence-main.localhost`. The URL is scoped to the current git branch so parallel branches/worktrees don't clash.
 
 **First run only:** portless will prompt for your password to bind port 443 and install a trusted local CA cert. This is portless doing it, not the repo. Subsequent runs are silent.
 
@@ -42,7 +42,7 @@ The app will be running at `https://cadence.localhost` (served via portless).
 
 | Command                     | Description                            |
 | --------------------------- | -------------------------------------- |
-| `pnpm dev`                  | Start the dev server (portless, `https://cadence.localhost`) |
+| `pnpm dev`                  | Start the dev server (portless, `https://cadence-<branch>.localhost`) |
 | `pnpm build`                | Build for production                   |
 | `pnpm test`                 | Run tests with Vitest                  |
 | `pnpm test:watch`           | Run tests in watch mode                |
@@ -54,7 +54,7 @@ The app will be running at `https://cadence.localhost` (served via portless).
 
 ### portless (named local URL)
 
-`pnpm dev` serves the app at `https://cadence.localhost` via portless — a stable named URL that survives port changes and avoids cookie/storage clashes between projects. `portless` is already a `devDependency` so no global install is needed.
+`pnpm dev` serves the app at `https://cadence-<branch>.localhost` via portless — a stable named URL that survives port changes and avoids cookie/storage clashes between projects. The branch name is baked into the URL (via `--name cadence-$(git branch --show-current)`) so two branches/worktrees can run side by side without colliding. `portless` is already a `devDependency` so no global install is needed.
 
 Troubleshooting:
 

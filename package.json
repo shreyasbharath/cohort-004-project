@@ -8,7 +8,7 @@
     "reset": "ai-hero-cli reset --branch=live-run-through --upstream=https://github.com/ai-hero-dev/cohort-004-project.git",
     "pull": "ai-hero-cli pull --upstream=https://github.com/ai-hero-dev/cohort-004-project.git",
     "build": "react-router build",
-    "dev": "portless run react-router dev",
+    "dev": "portless run --name cadence-$(git branch --show-current | tr '/' '-') react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run",
