@@ -1733,18 +1733,26 @@ You've completed the Building REST APIs course. You now have the skills to build
   // course1 progress: Emma(17), James(all), Olivia(3), Sophia(1)
   // course2 progress: Emma(10), Olivia(8), Liam(2)
 
+  const seededRatings = [
+    // course1 ratings (students with progress)
+    { userId: students[0].id, courseId: course1.id, rating: 5, ratedAt: daysAgo(30) },
+    { userId: students[1].id, courseId: course1.id, rating: 5, ratedAt: daysAgo(8) },
+    { userId: students[2].id, courseId: course1.id, rating: 4, ratedAt: daysAgo(25) },
+    { userId: students[4].id, courseId: course1.id, rating: 4, ratedAt: daysAgo(10) },
+    // course2 ratings (students with progress)
+    { userId: students[0].id, courseId: course2.id, rating: 4, ratedAt: daysAgo(20) },
+    { userId: students[2].id, courseId: course2.id, rating: 3, ratedAt: daysAgo(22) },
+    { userId: students[3].id, courseId: course2.id, rating: 3, ratedAt: daysAgo(18) },
+  ];
+
   db.insert(schema.courseRatings)
-    .values([
-      // course1 ratings (students with progress)
-      { userId: students[0].id, courseId: course1.id, rating: 5, updatedAt: daysAgo(30) },
-      { userId: students[1].id, courseId: course1.id, rating: 5, updatedAt: daysAgo(8) },
-      { userId: students[2].id, courseId: course1.id, rating: 4, updatedAt: daysAgo(25) },
-      { userId: students[4].id, courseId: course1.id, rating: 4, updatedAt: daysAgo(10) },
-      // course2 ratings (students with progress)
-      { userId: students[0].id, courseId: course2.id, rating: 4, updatedAt: daysAgo(20) },
-      { userId: students[2].id, courseId: course2.id, rating: 3, updatedAt: daysAgo(22) },
-      { userId: students[3].id, courseId: course2.id, rating: 3, updatedAt: daysAgo(18) },
-    ])
+    .values(
+      seededRatings.map(({ ratedAt, ...row }) => ({
+        ...row,
+        createdAt: ratedAt,
+        updatedAt: ratedAt,
+      }))
+    )
     .run();
 
   console.log("Created 7 course ratings.");

@@ -21,7 +21,8 @@ export function StarRatingInput({ currentRating, className }: StarRatingInputPro
   // does not linger as a filled rating.
   const optimistic =
     !failed && fetcher.formData ? Number(fetcher.formData.get("rating")) : null;
-  const displayRating = preview ?? optimistic ?? currentRating ?? 0;
+  const selectedRating = optimistic ?? currentRating;
+  const displayRating = preview ?? selectedRating ?? 0;
 
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
@@ -57,7 +58,7 @@ export function StarRatingInput({ currentRating, className }: StarRatingInputPro
                 value={String(value)}
                 disabled={isSubmitting}
                 role="radio"
-                aria-checked={value === currentRating}
+                aria-checked={value === selectedRating}
                 onMouseEnter={() => setPreview(value)}
                 onFocus={() => setPreview(value)}
                 onBlur={() => setPreview(null)}

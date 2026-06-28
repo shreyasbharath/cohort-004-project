@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d8d1a723-7c53-4626-9e5c-d472d754319d",
+  "id": "62083d98-41c0-4211-999e-85fdc7785c94",
   "prevId": "4df4a2bc-2402-47ab-a1fa-61e39d1627c7",
   "tables": {
     "categories": {
@@ -217,6 +217,13 @@
         }
       },
       "indexes": {
+        "course_ratings_course_id_idx": {
+          "name": "course_ratings_course_id_idx",
+          "columns": [
+            "course_id"
+          ],
+          "isUnique": false
+        },
         "course_ratings_user_course_unique": {
           "name": "course_ratings_user_course_unique",
           "columns": [
@@ -256,7 +263,12 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "rating_range": {
+          "name": "rating_range",
+          "value": "\"course_ratings\".\"rating\" between 1 and 5"
+        }
+      }
     },
     "courses": {
       "name": "courses",

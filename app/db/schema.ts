@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real, uniqueIndex, check } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, uniqueIndex, check, index } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
 export enum UserRole {
@@ -274,6 +274,7 @@ export const courseRatings = sqliteTable(
       .$defaultFn(() => new Date().toISOString()),
   },
   (table) => [
+    index("course_ratings_course_id_idx").on(table.courseId),
     uniqueIndex("course_ratings_user_course_unique").on(
       table.userId,
       table.courseId
