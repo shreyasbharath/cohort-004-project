@@ -12,9 +12,19 @@ import {
   calculateProgress,
   getLessonProgressForCourse,
   getNextIncompleteLesson,
+  getCompletedLessonCount,
 } from "~/services/progressService";
 import { getCurrentUserId } from "~/lib/session";
 import { LessonProgressStatus } from "~/db/schema";
+import {
+  getCourseRatingSummary,
+  getUserRating,
+  rateCourse,
+} from "~/services/ratingService";
+import { StarRatingDisplay } from "~/components/star-rating-display";
+import { StarRatingInput } from "~/components/star-rating-input";
+import { parseFormData } from "~/lib/validation";
+import { z } from "zod";
 import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -102,6 +112,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     : courseWithDetails.price;
   const tierInfo = getCountryTierInfo(country);
 
+  // Rating data
+  const ratingSummary = getCourseRatingSummary(course.id);
+  const isOwnInstructor = currentUserId === courseWithDetails.instructorId;
+  const hasProgress =
+    !!currentUserId && getCompletedLessonCount(currentUserId, course.id) > 0;
+  const canRate =
+    !!currentUserId && enrolled && !isOwnInstructor && hasProgress;
+  const userRating = currentUserId ? getUserRating(currentUserId, course.id) : null;
+
   return {
     course: courseWithDetails,
     salesCopyHtml,
@@ -113,10 +132,52 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     currentUserId,
     pppPrice,
     tierInfo,
+    ratingSummary,
+    canRate,
+    userRating,
   };
 }
 
-// No action — enrollment is handled via the purchase confirmation page
+const ratingActionSchema = z.object({
+  rating: z.coerce.number().int().min(1).max(5),
+});
+
+export async function action({ params, request }: Route.ActionArgs) {
+  const currentUserId = await getCurrentUserId(request);
+  if (!currentUserId) {
+    throw data("Unauthorized", { status: 401 });
+  }
+
+  const slug = params.slug;
+  const course = getCourseBySlug(slug);
+  if (!course) {
+    throw data("Course not found", { status: 404 });
+  }
+
+  const isOwnInstructor = currentUserId === course.instructorId;
+  const enrolled = isUserEnrolled(currentUserId, course.id);
+  const hasProgress = getCompletedLessonCount(currentUserId, course.id) > 0;
+
+  if (!enrolled || isOwnInstructor || !hasProgress) {
+    return data(
+      { error: "You are not eligible to rate this course." },
+      { status: 403 }
+    );
+  }
+
+  const formData = await request.formData();
+  const parsed = parseFormData(formData, ratingActionSchema);
+  if (!parsed.success) {
+    return data(
+      { error: "Please select a rating between 1 and 5." },
+      { status: 400 }
+    );
+  }
+
+  rateCourse(currentUserId, course.id, parsed.data.rating);
+
+  return { success: true };
+}
 
 export function HydrateFallback() {
   return (
@@ -181,6 +242,9 @@ export default function CourseDetail({ loaderData }: Route.ComponentProps) {
     currentUserId,
     pppPrice,
     tierInfo,
+    ratingSummary,
+    canRate,
+    userRating,
   } = loaderData;
   const isInstructor = currentUserId === course.instructorId;
   const [searchParams, setSearchParams] = useSearchParams();
@@ -298,6 +362,11 @@ export default function CourseDetail({ loaderData }: Route.ComponentProps) {
             </Link>
           )}
         </div>
+        <StarRatingDisplay
+          average={ratingSummary.average}
+          count={ratingSummary.count}
+          className="mb-3"
+        />
         <p className="mb-4 text-lg text-muted-foreground">
           {course.description}
         </p>
@@ -361,6 +430,9 @@ export default function CourseDetail({ loaderData }: Route.ComponentProps) {
 
         {/* Right column: progress/enrollment card */}
         <div className="space-y-6">
+          {canRate && (
+            <StarRatingInput currentRating={userRating} />
+          )}
           <Card className="sticky top-6">
             <CardHeader>
               <h2 className="text-lg font-semibold">

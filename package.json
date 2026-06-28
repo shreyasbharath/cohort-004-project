@@ -3,12 +3,15 @@
   "private": true,
   "description": "An awesome horse platform",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "cherry-pick": "ai-hero-cli cherry-pick --branch=live-run-through --upstream=https://github.com/ai-hero-dev/cohort-004-project.git",
     "reset": "ai-hero-cli reset --branch=live-run-through --upstream=https://github.com/ai-hero-dev/cohort-004-project.git",
     "pull": "ai-hero-cli pull --upstream=https://github.com/ai-hero-dev/cohort-004-project.git",
     "build": "react-router build",
-    "dev": "react-router dev",
+    "dev": "portless run --name cadence-$(git branch --show-current | tr '/' '-') react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run",
@@ -52,6 +55,7 @@
     "@types/youtube": "^0.1.2",
     "ai-hero-cli": "^0.4.1",
     "drizzle-kit": "^0.31.4",
+    "portless": "^0.15.0",
     "prettier": "^3.8.1",
     "shadcn": "^3.8.4",
     "tailwindcss": "^4.1.13",
